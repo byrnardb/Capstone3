@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Book Notes</title>
+    <link rel="stylesheet" href="/styles/main.css">
+</head>
+<body>
+    <header>
+        <h1>My Book Notes Shelf</h1>
+    </header>
+    
+    <main>
+        <section class="add-book-section">
+            <h2>Add a New Book</h2>
+            <form action="/books" method="POST" class="add-book-form">
+                <div class="form-group">
+                    <label for="title">Book Title:</label>
+                    <input type="text" id="title" name="title" required placeholder="e.g., The Hobbit">
+                </div>
+                
+                <div class="form-group">
+                    <label for="author">Author Name:</label>
+                    <input type="text" id="author" name="author" required placeholder="e.g., J.R.R. Tolkien">
+                </div>
+                
+                <div class="form-group">
+                    <label for="genre">Genre:</label>
+                    <input type="text" id="genre" name="genre" placeholder="e.g., Fantasy">
+                </div>
+                
+                <div class="form-group">
+                    <label for="status">Reading Status:</label>
+                    <select id="status" name="status">
+                        <option value="tbr">To Be Read (TBR)</option>
+                        <option value="reading">Currently Reading</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="year_read">Year Read:</label>
+                    <input type="number" id="year_read" name="year_read" min="1900" max="2026" placeholder="e.g., 2026">
+                </div>
+                
+                <button type="submit" class="btn-submit">Add Book to Shelf</button>
+            </form>
+        </section>
+
+        <hr class="section-divider">
+
+        <section class="controls-section">
+            <form action="/" method="GET">
+                <label for="sort">Sort by:</label>
+                <select name="sort" id="sort" onchange="this.form.submit()">
+                    <option value="recency">Date Added</option>
+                </select>
+            </form>
+        </section>
+
+        <section class="books-grid">
+            <% if (locals.books && books.length > 0) { %>
+                <% books.forEach(book => { %>
+                    
+                    <div class="book-card">
+                        <% if (book.cover_url) { %>
+                            <img src="<%= book.cover_url %>" alt="<%= book.book_title %> cover">
+                        <% } else { %>
+                            <div class="no-cover">No Cover Available</div>
+                        <% } %>
+                        
+                        <h2><%= book.book_title %></h2>
+                        <p class="author">By: <%= book.author_name %></p>
+                        <p class="genre">Genre: <%= book.genre || 'N/A' %></p>
+                        
+                        <div>
+                            <span class="status-tag status-<%= book.status %>">
+                                <%= book.status.toUpperCase() %>
+                            </span>
+                        </div>
+                        
+                        <% if (book.year_read) { %>
+                            <p class="date">Read in: <%= book.year_read %></p>
+                        <% } %>
+
+                        <form action="/books/delete" method="POST" class="delete-form" onsubmit="return confirm('Are you sure you want to delete this book?');">
+                            <input type="hidden" name="id" value="<%= book.id %>">
+                            <button type="submit" class="btn-delete">Delete</button>
+                        </form>
+                    </div>
+                    
+                <% }) %>
+            <% } else { %>
+                <p class="no-books-msg">No book notes added yet. Start reading!</p>
+            <% } %>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 Book Notes Tracker</p>
+    </footer>
+</body>
+</html>
